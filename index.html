@@ -1,90 +1,491 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-fete="noel">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bonne Année - PRIMS-TECH</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="icon" type="image/x-icon" href="PRIMS-TECH icon.ico">
-    <style>
-        .firework {
-            position: absolute;
-            width: 5px;
-            height: 5px;
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: 1;
-        }
-    </style>
-</head>
-<body class="new-year">
-    <div id="fireworks-container"></div>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Vœux de fin d'année · PRIMS-TECH</title>
+    <meta name="description" content="Joyeux Noël et bonne année ! Les vœux de Samson LOKO, fondateur de PRIMS-TECH, et de toute l'équipe.">
+    <meta name="theme-color" content="#040a18">
 
-    <div class="container">
-        <header>
-            <img src="logo.png" alt="Logo PRIMS-TECH" class="logo">
-            <h1>Bonne Année !</h1>
-            <h2>Samson LOKO & PRIMS-TECH</h2>
-        </header>
+    <!-- Aperçu du lien (WhatsApp, Facebook, LinkedIn…) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="PRIMS-TECH">
+    <meta property="og:title" content="Joyeux Noël & bonne année · PRIMS-TECH">
+    <meta property="og:description" content="Samson LOKO et toute l'équipe PRIMS-TECH vous souhaitent de merveilleuses fêtes de fin d'année.">
+    <meta property="og:url" content="https://samsun243.github.io/voeux-noel-nouvel-an/">
+    <meta property="og:image" content="https://samsun243.github.io/voeux-noel-nouvel-an/assets/img/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="fr_FR">
+    <meta name="twitter:card" content="summary_large_image">
 
-        <div class="message-box">
-            <h3>Succès et Prospérité pour cette Nouvelle Année !</h3>
-            <p>Que 2025 soit une année d'innovation, de santé et de grandes réalisations.</p>
-        </div>
+    <link rel="icon" type="image/png" href="assets/img/favicon.png">
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+    <link rel="preload" as="image" href="assets/img/samson.webp" type="image/webp">
 
-        <img src="f.gif" alt="Feux d'artifice" class="visual-image">
-
-        <footer>
-            <p class="footer-text">&copy; 2025 Samson LOKO et l'entreprise PRIMS-TECH</p>
-            <a href="noel.html" class="btn-switch">← Vers les vœux de Noël</a>
-        </footer>
-    </div>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap">
+    <link rel="stylesheet" href="assets/css/style.css">
 
     <script>
-        function createFirework() {
-            const container = document.getElementById('fireworks-container');
-            const color = `hsl(${Math.random() * 360}, 100%, 50%)`;
-            const x = Math.random() * window.innerWidth;
-            const y = Math.random() * window.innerHeight;
-
-            for (let i = 0; i < 20; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'firework';
-                particle.style.backgroundColor = color;
-                particle.style.left = x + 'px';
-                particle.style.top = y + 'px';
-                
-                const angle = Math.random() * Math.PI * 2;
-                const velocity = Math.random() * 5 + 2;
-                const vx = Math.cos(angle) * velocity;
-                const vy = Math.sin(angle) * velocity;
-                
-                container.appendChild(particle);
-                
-                let opacity = 1;
-                let posX = x;
-                let posY = y;
-                
-                const animate = () => {
-                    posX += vx;
-                    posY += vy;
-                    opacity -= 0.02;
-                    particle.style.left = posX + 'px';
-                    particle.style.top = posY + 'px';
-                    particle.style.opacity = opacity;
-                    
-                    if (opacity > 0) {
-                        requestAnimationFrame(animate);
-                    } else {
-                        particle.remove();
-                    }
-                };
-                
-                requestAnimationFrame(animate);
-            }
-        }
-
-        setInterval(createFirework, 1500);
+        /* Avant l'affichage : choix de la fête (?fete=… ou selon la date)
+           et enveloppe d'ouverture (une fois par visite). */
+        (function () {
+            var html = document.documentElement;
+            var params = new URLSearchParams(location.search);
+            var p = params.get('fete');
+            var d = new Date(), m = d.getMonth(), j = d.getDate();
+            var auto = (m === 11 && j >= 27) || m === 0 ? 'nouvel-an' : 'noel';
+            html.dataset.fete = (p === 'noel' || p === 'nouvel-an') ? p : auto;
+            html.classList.add('js');
+            var seen = false;
+            try { seen = sessionStorage.getItem('pt-carte-ouverte') === '1'; } catch (e) {}
+            if (!seen && !params.has('sans-enveloppe')) html.classList.add('intro-on');
+        })();
     </script>
+</head>
+<body>
+    <div class="backdrop" aria-hidden="true">
+        <div class="aurora aurora-noel"></div>
+        <div class="aurora aurora-nouvel-an"></div>
+        <div class="grid-dots"></div>
+    </div>
+    <canvas id="sky" aria-hidden="true"></canvas>
+
+    <!-- ============ Enveloppe d'ouverture ============ -->
+    <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+        <div class="intro-inner">
+            <p class="intro-kicker mono">
+                <img src="assets/img/prims-logo-gold.png" alt="" width="18" height="18">
+                Courrier spécial · PRIMS-TECH
+            </p>
+            <h2 class="intro-title" id="intro-title">Une carte de vœux vous attend</h2>
+
+            <div class="envelope" aria-hidden="true">
+                <div class="env-back"></div>
+                <div class="env-card">
+                    <img src="assets/img/prims-logo.png" alt="" width="34" height="34">
+                    <span class="env-card-title" data-only="noel">Joyeux <em>Noël</em></span>
+                    <span class="env-card-title" data-only="nouvel-an">Bonne <em>année</em></span>
+                    <span class="env-card-sub mono">Samson LOKO &amp; PRIMS-TECH</span>
+                </div>
+                <div class="env-front"></div>
+                <div class="env-flap"></div>
+                <div class="env-seal"><img src="assets/img/prims-logo-wax.png" alt="" width="34" height="34"></div>
+            </div>
+
+            <button type="button" class="btn btn-primary intro-open" id="intro-open">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l8-5 8 5v10H4z"/><path d="m4 9 8 6 8-6"/></svg>
+                Ouvrir la carte
+            </button>
+            <p class="intro-from">De la part de Samson LOKO et de toute l'équipe PRIMS-TECH</p>
+        </div>
+    </div>
+
+    <a class="skip-link" href="#voeux">Aller au contenu</a>
+
+    <!-- ============ Barre du haut ============ -->
+    <header class="topbar" id="topbar">
+        <div class="wrap topbar-inner">
+            <a class="brand" href="#top" aria-label="PRIMS-TECH, haut de page">
+                <span class="brand-tile"><img src="assets/img/prims-logo.png" alt="" width="28" height="28"></span>
+                <span class="brand-text">
+                    <span class="brand-name">PRIMS-TECH</span>
+                    <span class="brand-sub mono">Fêtes <span data-year="old">2026</span></span>
+                </span>
+            </a>
+
+            <nav class="nav" aria-label="Sections">
+                <a href="#voeux">Vœux</a>
+                <a href="#lettre">Lettre</a>
+                <a href="#calendrier"><span data-only="noel">Calendrier</span><span data-only="nouvel-an">12 vœux</span></a>
+            </nav>
+
+            <div class="switch" role="group" aria-label="Choisir la fête">
+                <span class="switch-thumb" aria-hidden="true"></span>
+                <button type="button" data-set-fete="noel" aria-pressed="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 6.5 10H9l-4 6h14l-4-6h2.5z"/><path d="M12 16v4"/></svg>
+                    Noël
+                </button>
+                <button type="button" data-set-fete="nouvel-an" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
+                    Nouvel An
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="top">
+        <!-- ============ Hero ============ -->
+        <section class="hero wrap" aria-labelledby="hero-title">
+            <div class="hero-copy">
+                <p class="terminal mono" data-anim style="--i:0" aria-hidden="true">
+                    <span class="terminal-prompt">&gt;</span>
+                    <span id="terminal">prims-tech --voeux</span><span class="caret"></span>
+                </p>
+
+                <p class="dedicace" id="dedicace" data-anim style="--i:1" hidden>
+                    Spécialement pour <strong id="dedicace-nom"></strong>
+                </p>
+
+                <h1 class="title" id="hero-title" data-anim style="--i:2">
+                    <span data-only="noel">Joyeux <em>Noël</em></span>
+                    <span data-only="nouvel-an">Bonne <em>année</em> <span class="title-year" data-year="new">2027</span></span>
+                </h1>
+
+                <p class="lede" data-anim style="--i:3">
+                    <span data-only="noel">Toute l'équipe PRIMS-TECH vous souhaite des fêtes lumineuses, pleines de chaleur, de rires et de moments précieux avec ceux qui comptent.</span>
+                    <span data-only="nouvel-an">Que <span data-year="new">2027</span> vous apporte la santé, la sérénité et l'audace de réaliser vos plus beaux projets. Nous serons à vos côtés pour les construire.</span>
+                </p>
+
+                <div class="countdown" data-anim style="--i:4" role="timer">
+                    <p class="cd-label mono">
+                        <span class="cd-dot" aria-hidden="true"></span>
+                        <span data-only="noel">Noël dans</span>
+                        <span data-only="nouvel-an"><span data-year="new">2027</span> dans</span>
+                    </p>
+                    <div class="cd-grid" id="cd-grid">
+                        <div class="cd-unit"><span class="cd-num" data-unit="d">--</span><span class="cd-name" data-name="d">jours</span></div>
+                        <span class="cd-sep" aria-hidden="true">:</span>
+                        <div class="cd-unit"><span class="cd-num" data-unit="h">--</span><span class="cd-name" data-name="h">heures</span></div>
+                        <span class="cd-sep" aria-hidden="true">:</span>
+                        <div class="cd-unit"><span class="cd-num" data-unit="m">--</span><span class="cd-name" data-name="m">minutes</span></div>
+                        <span class="cd-sep" aria-hidden="true">:</span>
+                        <div class="cd-unit"><span class="cd-num" data-unit="s">--</span><span class="cd-name" data-name="s">secondes</span></div>
+                    </div>
+                    <p class="cd-done" id="cd-done" hidden>
+                        <span data-only="noel">C'est Noël&nbsp;! Profitez de chaque instant ✦</span>
+                        <span data-only="nouvel-an">Bonne année <span data-year="new">2027</span>&nbsp;! Qu'elle vous ressemble ✦</span>
+                    </p>
+                </div>
+
+                <div class="actions" data-anim style="--i:5">
+                    <button type="button" class="btn btn-primary" id="open-perso" data-open-perso>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
+                        Envoyer des vœux personnalisés
+                    </button>
+                    <button type="button" class="btn btn-ghost" id="share">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>
+                        Partager
+                    </button>
+                </div>
+            </div>
+
+            <figure class="portrait" data-anim style="--i:2">
+                <div class="portrait-glow" aria-hidden="true"></div>
+                <svg class="portrait-ring" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" pathLength="100"/></svg>
+                <div class="portrait-arch" aria-hidden="true"></div>
+                <picture>
+                    <source srcset="assets/img/samson.webp" type="image/webp">
+                    <img class="portrait-img" src="assets/img/samson.png" alt="Samson LOKO, fondateur de PRIMS-TECH" width="600" height="900">
+                </picture>
+
+                <div class="baubles swap" data-only="noel" aria-hidden="true">
+                    <span class="bauble b1"></span>
+                    <span class="bauble b2"></span>
+                    <span class="bauble b3"></span>
+                </div>
+                <div class="sparkles swap" data-only="nouvel-an" aria-hidden="true">
+                    <span>✦</span><span>✦</span><span>✧</span><span>✦</span><span>✧</span>
+                </div>
+
+                <div class="chip chip-count" aria-hidden="true">
+                    <span class="chip-icon">
+                        <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+                    </span>
+                    <span class="chip-text">
+                        <strong id="chip-days">J-21</strong>
+                        <small data-only="noel">avant Noël</small>
+                        <small data-only="nouvel-an">avant <span data-year="new">2027</span></small>
+                    </span>
+                </div>
+
+                <figcaption class="chip chip-name">
+                    <span class="brand-tile sm"><img src="assets/img/prims-logo.png" alt="" width="22" height="22"></span>
+                    <span class="chip-text">
+                        <strong>Samson LOKO</strong>
+                        <small>Fondateur de PRIMS-TECH</small>
+                    </span>
+                </figcaption>
+            </figure>
+
+            <a class="scroll-cue mono" href="#voeux">
+                Découvrir
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+            </a>
+        </section>
+
+        <!-- ============ Bandeaux défilants ============ -->
+        <div class="tapes" aria-hidden="true">
+            <div class="tape tape-navy">
+                <div class="tape-track mono">
+                    <span>PRIMS-TECH</span><i>✦</i><span>Merci pour <span data-year="old">2026</span></span><i>✦</i><span>Fêtes de fin d'année</span><i>✦</i><span>Porto-Novo · Bénin</span><i>✦</i>
+                    <span>PRIMS-TECH</span><i>✦</i><span>Merci pour <span data-year="old">2026</span></span><i>✦</i><span>Fêtes de fin d'année</span><i>✦</i><span>Porto-Novo · Bénin</span><i>✦</i>
+                </div>
+            </div>
+            <div class="tape tape-gold">
+                <div class="tape-track">
+                    <span>Joyeux <em>Noël</em></span><i>✦</i><span>Bonne année <em data-year="new">2027</em></span><i>✦</i><span>Santé &amp; <em>bonheur</em></span><i>✦</i><span>Merci pour votre <em>confiance</em></span><i>✦</i>
+                    <span>Joyeux <em>Noël</em></span><i>✦</i><span>Bonne année <em data-year="new">2027</em></span><i>✦</i><span>Santé &amp; <em>bonheur</em></span><i>✦</i><span>Merci pour votre <em>confiance</em></span><i>✦</i>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ Nos vœux (mosaïque) ============ -->
+        <section class="section wrap" id="voeux" aria-labelledby="voeux-title">
+            <header class="section-head" data-reveal>
+                <span class="kicker mono">// 01 · nos vœux</span>
+                <h2 class="section-title" id="voeux-title">
+                    <span data-only="noel">Ce que nous vous <em>souhaitons</em></span>
+                    <span data-only="nouvel-an">Nos vœux pour <em data-year="new">2027</em></span>
+                </h2>
+                <p class="section-lede">Trois souhaits sincères, de toute l'équipe PRIMS-TECH, pour vous et pour ceux que vous aimez.</p>
+            </header>
+
+            <div class="bento">
+                <article class="tile tile-visual" data-reveal>
+                    <svg class="tree swap" data-only="noel" id="tree" viewBox="0 0 400 520" aria-hidden="true"></svg>
+
+                    <div class="orb swap" data-only="nouvel-an" aria-hidden="true">
+                        <svg class="orb-rings" viewBox="0 0 400 400">
+                            <defs>
+                                <linearGradient id="orb-arc" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0" stop-color="#7fb2ff"/>
+                                    <stop offset="1" stop-color="#2a5d96" stop-opacity=".2"/>
+                                </linearGradient>
+                            </defs>
+                            <circle class="ring ring-dots" cx="200" cy="200" r="192" pathLength="120"/>
+                            <circle class="ring ring-ticks" cx="200" cy="200" r="168" pathLength="60"/>
+                            <circle class="ring ring-major" cx="200" cy="200" r="168" pathLength="12"/>
+                            <g class="ring ring-orbit">
+                                <circle cx="200" cy="200" r="138" class="ring-arc"/>
+                                <circle cx="200" cy="62" r="5" class="planet"/>
+                            </g>
+                            <g class="ring ring-orbit-2">
+                                <circle cx="200" cy="200" r="112" class="ring-thin"/>
+                                <circle cx="312" cy="200" r="3.5" class="planet planet-gold"/>
+                            </g>
+                        </svg>
+                        <div class="orb-core">
+                            <span class="orb-kicker mono">01 · 01</span>
+                            <span class="orb-year" data-year="new">2027</span>
+                            <span class="orb-kicker mono">00:00:00</span>
+                        </div>
+                    </div>
+
+                    <p class="tile-caption mono">
+                        <span data-only="noel">sapin.pcb · version circuit imprimé</span>
+                        <span data-only="nouvel-an">compte à rebours · <span data-year="new">2027</span>.init()</span>
+                    </p>
+                </article>
+
+                <article class="tile tile-wish" data-reveal style="--i:1">
+                    <span class="tile-index mono">01</span>
+                    <div data-only="noel">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/></svg>
+                        <h3>Joie</h3>
+                        <p>Des rires, des retrouvailles et des souvenirs qui réchauffent le cœur.</p>
+                    </div>
+                    <div data-only="nouvel-an">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 8.6C20.4 14 12 20 12 20S3.6 14 3.6 8.6A4.4 4.4 0 0 1 12 6.4a4.4 4.4 0 0 1 8.4 2.2z"/></svg>
+                        <h3>Santé</h3>
+                        <p>L'énergie et la sérénité pour profiter pleinement de chaque jour.</p>
+                    </div>
+                </article>
+
+                <article class="tile tile-wish" data-reveal style="--i:2">
+                    <span class="tile-index mono">02</span>
+                    <div data-only="noel">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12"/><path d="M12 8c-1.6-3.2-5.5-3.6-5.5-1.3C6.5 8 9.3 8 12 8zm0 0c1.6-3.2 5.5-3.6 5.5-1.3C17.5 8 14.7 8 12 8z"/></svg>
+                        <h3>Partage</h3>
+                        <p>Une table généreuse et la présence de ceux qui vous sont chers.</p>
+                    </div>
+                    <div data-only="nouvel-an">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+                        <h3>Réussite</h3>
+                        <p>Des projets ambitieux qui aboutissent et des objectifs atteints.</p>
+                    </div>
+                </article>
+
+                <article class="tile tile-wish tile-wide" data-reveal style="--i:3">
+                    <span class="tile-index mono">03</span>
+                    <div data-only="noel">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+                        <h3>Repos</h3>
+                        <p>Une vraie pause pour recharger les batteries, loin des écrans et des urgences, avant de repartir de plus belle.</p>
+                    </div>
+                    <div data-only="nouvel-an">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>
+                        <h3>Innovation</h3>
+                        <p>De nouvelles idées, de nouveaux outils et l'envie d'aller toujours plus loin, ensemble.</p>
+                    </div>
+                </article>
+
+                <article class="tile tile-quote" data-reveal style="--i:1">
+                    <img class="tile-watermark" src="assets/img/prims-logo-light.png" alt="" width="220" height="220">
+                    <p class="quote">Merci pour votre confiance en <em data-year="old">2026</em>. Elle est notre plus beau cadeau.</p>
+                    <p class="quote-by mono">— Toute l'équipe PRIMS-TECH</p>
+                </article>
+
+                <article class="tile tile-share" data-reveal style="--i:2">
+                    <div>
+                        <h3>Faites passer la magie</h3>
+                        <p>Créez une carte à son nom et envoyez-la par WhatsApp en un clic.</p>
+                    </div>
+                    <button type="button" class="btn btn-dark" data-open-perso>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                        Créer une carte
+                    </button>
+                </article>
+            </div>
+        </section>
+
+        <!-- ============ Lettre ============ -->
+        <section class="section wrap" id="lettre" aria-labelledby="lettre-title">
+            <header class="section-head center" data-reveal>
+                <span class="kicker mono">// 02 · le mot du fondateur</span>
+                <h2 class="section-title" id="lettre-title">Une lettre <em>pour vous</em></h2>
+            </header>
+
+            <article class="paper" data-reveal>
+                <div class="paper-stripes" aria-hidden="true"></div>
+                <header class="paper-head">
+                    <img class="paper-logo" src="assets/img/prims-logo.png" alt="PRIMS-TECH" width="64" height="64">
+                    <p class="paper-date mono">Porto-Novo, le <span id="lettre-date">4 décembre 2026</span></p>
+                </header>
+
+                <p class="paper-salutation" id="salutation">À vous qui nous faites confiance,</p>
+
+                <div class="paper-body" data-only="noel">
+                    <p>Chaque projet partagé avec vous, chaque idée construite ensemble a donné du sens à notre travail en <span data-year="old">2026</span>. En cette période de fête, je tiens à prendre le temps de vous dire merci&nbsp;: pour votre confiance, votre fidélité et votre énergie.</p>
+                    <p>Derrière chaque solution que nous livrons, il y a une équipe passionnée qui pense à vous. C'est en votre nom à tous que je vous adresse ces vœux.</p>
+                    <p class="paper-wish">Que la magie de Noël illumine votre foyer et vous apporte toute la douceur que vous méritez.</p>
+                </div>
+                <div class="paper-body" data-only="nouvel-an">
+                    <p><span data-year="old">2026</span> s'achève et nous laisse une immense gratitude&nbsp;: merci pour votre confiance et pour chaque défi relevé à vos côtés.</p>
+                    <p>En <span data-year="new">2027</span>, nous continuerons d'innover, d'écouter et de créer des solutions qui font vraiment la différence pour vous. Nous avons hâte d'écrire cette nouvelle page ensemble.</p>
+                    <p class="paper-wish">Je vous souhaite une année riche en succès, en santé et en belles surprises.</p>
+                </div>
+
+                <footer class="paper-sign">
+                    <img class="avatar" src="assets/img/samson-avatar.jpg" alt="" width="76" height="76">
+                    <div>
+                        <p class="sign-closing">Avec toute ma gratitude,</p>
+                        <p class="sign-name">Samson LOKO</p>
+                        <p class="sign-role mono">Fondateur de PRIMS-TECH SARL</p>
+                    </div>
+                    <div class="seal" aria-hidden="true"><img src="assets/img/prims-logo-wax.png" alt="" width="46" height="46"></div>
+                </footer>
+                <div class="paper-stripes bottom" aria-hidden="true"></div>
+            </article>
+        </section>
+
+        <!-- ============ Calendrier ============ -->
+        <section class="section wrap" id="calendrier" aria-labelledby="cal-title">
+            <header class="section-head" data-reveal>
+                <span class="kicker mono">// 03 · <span data-only="noel">calendrier de l'Avent</span><span data-only="nouvel-an">12 mois, 12 vœux</span></span>
+                <h2 class="section-title" id="cal-title">
+                    <span data-only="noel">Une surprise <em>chaque jour</em></span>
+                    <span data-only="nouvel-an">Un vœu pour <em>chaque mois</em></span>
+                </h2>
+                <p class="section-lede">
+                    <span data-only="noel">Chaque jour de décembre, une nouvelle case s'ouvre jusqu'au réveillon. Revenez demain&nbsp;!</span>
+                    <span data-only="nouvel-an">Douze petites intentions pour accompagner votre année <span data-year="new">2027</span>, mois après mois.</span>
+                </p>
+            </header>
+
+            <div class="cal" data-reveal>
+                <ol class="cal-grid" id="cal-grid"></ol>
+                <aside class="cal-panel" id="cal-panel" aria-live="polite">
+                    <span class="cal-panel-kicker mono" id="cal-kicker">—</span>
+                    <span class="cal-panel-emoji" id="cal-emoji" aria-hidden="true">🎄</span>
+                    <p class="cal-panel-text" id="cal-text">Choisissez une case pour découvrir son message.</p>
+                    <span class="cal-panel-foot mono">PRIMS-TECH · <span data-only="noel">Avent <span data-year="noel">2026</span></span><span data-only="nouvel-an"><span data-year="new">2027</span></span></span>
+                </aside>
+            </div>
+        </section>
+    </main>
+
+    <!-- ============ Pied de page ============ -->
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="foot-top">
+                <div class="foot-brand">
+                    <span class="brand-tile lg"><img src="assets/img/prims-logo.png" alt="" width="40" height="40"></span>
+                    <div>
+                        <strong>PRIMS-TECH</strong>
+                        <span>SARL · Porto-Novo, Bénin</span>
+                    </div>
+                </div>
+                <nav class="foot-links" aria-label="Liens">
+                    <a href="https://samson-loko.vercel.app/" target="_blank" rel="noopener">Découvrir Samson LOKO <span aria-hidden="true">↗</span></a>
+                    <button type="button" data-open-perso>Envoyer des vœux</button>
+                    <a href="#top">Retour en haut <span aria-hidden="true">↑</span></a>
+                </nav>
+            </div>
+
+            <p class="foot-giant" aria-hidden="true">
+                <span data-only="noel">Joyeux Noël</span>
+                <span data-only="nouvel-an">Bonne année</span>
+            </p>
+
+            <div class="foot-bottom">
+                <span>© <span data-year="now">2026</span> PRIMS-TECH · Samson LOKO</span>
+                <span class="mono">Touchez le ciel ✦ <span data-only="noel">pour faire scintiller la nuit</span><span data-only="nouvel-an">pour lancer un feu d'artifice</span></span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ============ Fenêtre : vœux personnalisés ============ -->
+    <dialog class="perso" id="perso" aria-labelledby="perso-title">
+        <form class="perso-inner" id="perso-form" method="dialog">
+            <button type="button" class="perso-close" id="perso-close" aria-label="Fermer">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+
+            <span class="kicker mono">// nouvelle carte</span>
+            <h2 id="perso-title">Des vœux à son nom</h2>
+            <p class="perso-intro">Saisissez le nom de la personne&nbsp;: elle recevra une enveloppe à son nom et une page de vœux qui lui est dédiée.</p>
+
+            <label class="field">
+                <span class="field-label">Prénom, nom ou entreprise</span>
+                <input type="text" id="perso-name" name="pour" maxlength="40" autocomplete="off" placeholder="Ex. Marie ou la société ABC">
+            </label>
+
+            <fieldset class="field">
+                <legend class="field-label">Fête</legend>
+                <div class="choice">
+                    <label><input type="radio" name="fete" value="noel"><span>Noël</span></label>
+                    <label><input type="radio" name="fete" value="nouvel-an"><span>Nouvel An</span></label>
+                </div>
+            </fieldset>
+
+            <label class="field">
+                <span class="field-label">Lien à envoyer</span>
+                <input type="text" id="perso-link" class="mono" readonly>
+            </label>
+
+            <div class="perso-actions">
+                <button type="button" class="btn btn-primary" id="perso-wa">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8.2 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-1-.4-1.8-1.2-2.2-2.2l.8-1-1-2z"/></svg>
+                    WhatsApp
+                </button>
+                <button type="button" class="btn btn-ghost" id="perso-copy">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+                    Copier le lien
+                </button>
+                <button type="button" class="btn btn-ghost" id="perso-share" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>
+                    Autres applis
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="assets/js/sky.js" defer></script>
+    <script src="assets/js/app.js" defer></script>
 </body>
 </html>

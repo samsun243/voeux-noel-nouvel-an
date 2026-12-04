@@ -2,52 +2,22 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Joyeux Noël - PRIMS-TECH</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="icon" type="image/x-icon" href="PRIMS-TECH icon.ico">
-</head>
-<body class="christmas">
-    <div id="snow-container"></div>
-    
-    <div class="container">
-        <header>
-            <img src="logo.png" alt="Logo PRIMS-TECH" class="logo">
-            <h1>Joyeux Noël !</h1>
-            <h2>Samson LOKO & PRIMS-TECH</h2>
-        </header>
-
-        <div class="message-box">
-            <h3>Que cette fête soit remplie de joie !</h3>
-            <p>Nous vous souhaitons un merveilleux Noël, entouré de ceux que vous aimez.</p>
-        </div>
-
-        <img src="P.jpeg" alt="Père Noël" class="visual-image">
-
-        <footer>
-            <p class="footer-text">&copy; 2024 Samson LOKO et l'entreprise PRIMS-TECH</p>
-            <a href="index.html" class="btn-switch">Vers les vœux du Nouvel An →</a>
-        </footer>
-    </div>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Joyeux Noël · PRIMS-TECH</title>
+    <meta name="robots" content="noindex">
+    <link rel="canonical" href="https://samsun243.github.io/voeux-noel-nouvel-an/?fete=noel">
+    <meta property="og:title" content="Joyeux Noël · PRIMS-TECH">
+    <meta property="og:description" content="Samson LOKO et toute l'équipe PRIMS-TECH vous souhaitent de merveilleuses fêtes de fin d'année.">
+    <meta property="og:image" content="https://samsun243.github.io/voeux-noel-nouvel-an/assets/img/og-image.jpg">
+    <meta http-equiv="refresh" content="0; url=index.html?fete=noel">
     <script>
-        function createSnowflake() {
-            const snowflake = document.createElement('div');
-            snowflake.classList.add('snowflake');
-            snowflake.innerHTML = '❄';
-            snowflake.style.left = Math.random() * 100 + 'vw';
-            snowflake.style.animationDuration = Math.random() * 3 + 7 + 's';
-            snowflake.style.opacity = Math.random();
-            snowflake.style.fontSize = Math.random() * 10 + 10 + 'px';
-            
-            document.getElementById('snow-container').appendChild(snowflake);
-            
-            setTimeout(() => {
-                snowflake.remove();
-            }, 10000);
-        }
-
-        setInterval(createSnowflake, 200);
+        /* Ancienne adresse : redirige vers la page unique en gardant ?pour=… */
+        var q = new URLSearchParams(location.search);
+        q.set('fete', 'noel');
+        location.replace('index.html?' + q.toString() + location.hash);
     </script>
+</head>
+<body style="background:#050a16;color:#eef4ff;font-family:system-ui,sans-serif;padding:24px">
+    <p><a href="index.html?fete=noel" style="color:#4fdcf0">Voir nos vœux de Noël</a></p>
 </body>
 </html>
